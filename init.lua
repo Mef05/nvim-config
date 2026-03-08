@@ -1,0 +1,6 @@
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
+require("plugins.init")
+require("plugins.configs")
+require("ui.terminal")

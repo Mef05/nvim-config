@@ -463,43 +463,8 @@ vim.lsp.enable({
 -- New Plugins Configuration
 -- ============================================================================
 
--- Catppuccin
-require("catppuccin").setup({
-	flavour = "mocha", -- latte, frappe, macchiato, mocha
-	background = {
-		light = "latte",
-		dark = "mocha",
-	},
-	transparent_background = true,
-	integrations = {
-		cmp = true,
-		gitsigns = true,
-		nvimtree = true,
-		treesitter = true,
-		notify = false,
-		mini = {
-			enabled = true,
-			indentscope_color = "",
-		},
-	},
-})
-vim.cmd.colorscheme("catppuccin")
-
--- Lualine
-require("lualine").setup({
-	options = {
-		icons_enabled = true,
-		theme = "catppuccin",
-		component_separators = "|",
-		section_separators = "",
-	},
-	sections = {
-		lualine_c = { { "filename", path = 1 } },
-	},
-})
-
--- Bufferline
-require("bufferline").setup({})
+-- Colorscheme, Lualine, Bufferline (Catppuccin Mocha + mauve, see lua/ui/theme.lua)
+require("ui.theme")
 
 -- WhichKey
 require("which-key").setup({})

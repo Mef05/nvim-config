@@ -29,7 +29,7 @@ require("catppuccin").setup({
 	},
 	custom_highlights = function(C)
 		local selected = { bg = C.mauve, fg = C.crust }
-		return {
+		local groups = {
 			-- Selections match tmux copy mode: dark text on mauve.
 			Visual = selected,
 			VisualNOS = selected,
@@ -50,6 +50,19 @@ require("catppuccin").setup({
 			FzfLuaTitle = { fg = C.crust, bg = C.mauve, bold = true },
 			WhichKeyBorder = { fg = C.mauve },
 		}
+		-- Markdown (render-markdown.nvim): headings start at mauve, each in a tinted box.
+		-- Backgrounds are blended against crust so they show on the kitty background.
+		local darken = require("catppuccin.utils.colors").darken
+		local heading = { C.mauve, C.blue, C.teal, C.green, C.peach, C.subtext0 }
+		for i, color in ipairs(heading) do
+			groups["RenderMarkdownH" .. i] = { fg = color, bold = true }
+			groups["RenderMarkdownH" .. i .. "Bg"] = { fg = color, bg = darken(color, 0.25, C.crust), bold = true }
+		end
+		-- Code blocks match the tmux status bar strip; inline code a step lighter.
+		groups.RenderMarkdownCode = { bg = C.base }
+		groups.RenderMarkdownCodeBorder = { bg = C.surface0 }
+		groups.RenderMarkdownCodeInline = { fg = C.mauve, bg = C.surface0 }
+		return groups
 	end,
 })
 vim.cmd.colorscheme("catppuccin")

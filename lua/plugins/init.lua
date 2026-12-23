@@ -17,11 +17,13 @@ vim.pack.add({
 		src = "https://github.com/saghen/blink.cmp",
 		version = vim.version.range("1.*"),
 	},
+	"https://github.com/mrcjkb/haskell-tools.nvim",
 	{
 		src = "https://github.com/mrcjkb/rustaceanvim",
 		version = vim.version.range("^5"),
 		lazy = false,
 	},
+	"https://github.com/mfussenegger/nvim-jdtls",
 	"https://github.com/mfussenegger/nvim-dap",
 	"https://github.com/jay-babu/mason-nvim-dap.nvim",
 	"https://github.com/WhoIsSethDaniel/mason-tool-installer.nvim",
@@ -39,6 +41,7 @@ vim.pack.add({
 	"https://github.com/NeogitOrg/neogit",
 	"https://github.com/sindrets/diffview.nvim",
 	"https://github.com/nvim-tree/nvim-web-devicons",
+	"https://github.com/MeanderingProgrammer/render-markdown.nvim",
 })
 
 local function packadd(name)
@@ -55,7 +58,9 @@ packadd("mason.nvim")
 packadd("mason-lspconfig.nvim")
 packadd("efmls-configs-nvim")
 packadd("blink.cmp")
+packadd("haskell-tools.nvim")
 packadd("rustaceanvim")
+packadd("nvim-jdtls")
 packadd("nvim-dap")
 packadd("mason-nvim-dap.nvim")
 packadd("mason-tool-installer.nvim")
@@ -73,3 +78,4 @@ packadd("harpoon")
 packadd("neogit")
 packadd("diffview.nvim")
 packadd("nvim-web-devicons")
+packadd("render-markdown.nvim")

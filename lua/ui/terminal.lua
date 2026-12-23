@@ -1,9 +1,12 @@
+local M = {}
+
 local augroup = vim.api.nvim_create_augroup("TerminalConfig", { clear = true })
 vim.api.nvim_create_autocmd("TermClose", {
 	group = augroup,
-	callback = function()
-		if vim.v.event.status == 0 then
-			vim.api.nvim_buf_delete(0, {})
+	callback = function(args)
+		-- run buffers keep their output after the program exits
+		if vim.v.event.status == 0 and not vim.b[args.buf].keep_on_exit then
+			vim.api.nvim_buf_delete(args.buf, {})
 		end
 	end,
 })
@@ -19,6 +22,46 @@ vim.api.nvim_create_autocmd("TermOpen", {
 
 local terminal_state = { buf = nil, win = nil, is_open = false }
 
+local function open_float(buf, title)
+	local width = math.floor(vim.o.columns * 0.8)
+	local height = math.floor(vim.o.lines * 0.8)
+	local win = vim.api.nvim_open_win(buf, true, {
+		relative = "editor",
+		width = width,
+		height = height,
+		row = math.floor((vim.o.lines - height) / 2),
+		col = math.floor((vim.o.columns - width) / 2),
+		style = "minimal",
+		border = "rounded",
+		title = title and (" " .. title .. " ") or nil,
+		title_pos = title and "center" or nil,
+	})
+	vim.wo[win].winblend = 0
+	vim.wo[win].winhighlight = "Normal:FloatingTermNormal,FloatBorder:FloatingTermBorder"
+	vim.api.nvim_set_hl(0, "FloatingTermNormal", { bg = "none" })
+	vim.api.nvim_set_hl(0, "FloatingTermBorder", { bg = "none" })
+	return win
+end
+
+-- Run a shell command in its own floating terminal. Close with q or <Esc>.
+function M.run(cmd, opts)
+	opts = opts or {}
+	local buf = vim.api.nvim_create_buf(false, true)
+	vim.bo[buf].bufhidden = "wipe"
+	vim.b[buf].keep_on_exit = true
+	local win = open_float(buf, opts.title)
+	vim.fn.jobstart(cmd, { term = true, cwd = opts.cwd })
+
+	local close = function()
+		if vim.api.nvim_win_is_valid(win) then
+			vim.api.nvim_win_close(win, true)
+		end
+	end
+	vim.keymap.set("n", "q", close, { buffer = buf, nowait = true })
+	vim.keymap.set({ "n", "t" }, "<Esc>", close, { buffer = buf, nowait = true })
+	vim.cmd("startinsert")
+end
+
 local function FloatingTerminal()
 	if terminal_state.is_open and terminal_state.win and vim.api.nvim_win_is_valid(terminal_state.win) then
 		vim.api.nvim_win_close(terminal_state.win, false)
@@ -31,25 +74,7 @@ local function FloatingTerminal()
 		vim.bo[terminal_state.buf].bufhidden = "hide"
 	end
 
-	local width = math.floor(vim.o.columns * 0.8)
-	local height = math.floor(vim.o.lines * 0.8)
-	local row = math.floor((vim.o.lines - height) / 2)
-	local col = math.floor((vim.o.columns - width) / 2)
-
-	terminal_state.win = vim.api.nvim_open_win(terminal_state.buf, true, {
-		relative = "editor",
-		width = width,
-		height = height,
-		row = row,
-		col = col,
-		style = "minimal",
-		border = "rounded",
-	})
-
-	vim.wo[terminal_state.win].winblend = 0
-	vim.wo[terminal_state.win].winhighlight = "Normal:FloatingTermNormal,FloatBorder:FloatingTermBorder"
-	vim.api.nvim_set_hl(0, "FloatingTermNormal", { bg = "none" })
-	vim.api.nvim_set_hl(0, "FloatingTermBorder", { bg = "none" })
+	terminal_state.win = open_float(terminal_state.buf)
 
 	local has_terminal = false
 	local lines = vim.api.nvim_buf_get_lines(terminal_state.buf, 0, -1, false)
@@ -85,3 +110,5 @@ vim.keymap.set("t", "<Esc>", function()
 		terminal_state.is_open = false
 	end
 end, { noremap = true, silent = true, desc = "Close floating terminal" })
+
+return M
